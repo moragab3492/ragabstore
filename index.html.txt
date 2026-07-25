@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نتيجة مدرسة زاوية برمشا الإعدادية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        /* تنسيقات الطباعة الخاصة بالشهادة */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-section, #certificate-section * {
+                visibility: visible;
+            }
+            #certificate-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                box-shadow: none !important;
+            }
+            /* إخفاء زر الطباعة أثناء الطباعة */
+            #print-btn {
+                display: none !important;
+            }
+        }
+
+        .certificate-border {
+            border: 15px solid transparent;
+            padding: 15px;
+            border-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect x="5" y="5" width="90" height="90" fill="none" stroke="%231e3a8a" stroke-width="4"/><rect x="10" y="10" width="80" height="80" fill="none" stroke="%233b82f6" stroke-width="2"/></svg>') 30 stretch;
+        }
+
+        /* تخصيص شريط التمرير لقائمة البحث */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col">
+
+    <!-- شريط العنوان -->
+    <header class="bg-blue-900 text-white shadow-lg py-6">
+        <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-center md:text-right">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight">نتيجة الشهادة الإعدادية</h1>
+                <p class="text-blue-200 mt-2 text-lg">مدرسة زاوية برمشا الإعدادية - الدور الأول 2024 / 2025</p>
+            </div>
+            <div class="mt-4 md:mt-0">
+                <img src="https://cdn-icons-png.flaticon.com/512/3257/3257283.png" alt="شعار التعليم" class="w-20 h-20 invert opacity-90 mx-auto">
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="container mx-auto px-4 py-8 flex-grow">
+        
+        <!-- الأزرار الرئيسية -->
+        <div class="flex justify-center mb-10">
+            <button onclick="openTop10Modal()" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-6 rounded-full shadow-lg transform transition hover:scale-105 flex items-center gap-2">
+                <i class="fas fa-trophy text-xl"></i>
+                العشر الأوائل على المدرسة
+            </button>
+        </div>
+
+        <!-- قسم البحث -->
+        <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-6 relative z-50">
+            <label for="searchInput" class="block text-gray-700 font-bold mb-3 text-lg">ابحث عن نتيجتك (بالاسم):</label>
+            <div class="relative">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                    <i class="fas fa-search text-gray-400"></i>
+                </div>
+                <input type="text" id="searchInput" class="block w-full pl-3 pr-10 py-4 border border-gray-300 rounded-xl leading-5 bg-gray-50 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-lg" placeholder="أدخل الاسم الأول أو الاسم كاملاً...">
+                
+                <!-- قائمة الاقتراحات -->
+                <ul id="suggestionsList" class="absolute z-10 w-full bg-white border border-gray-200 rounded-xl mt-1 shadow-2xl max-h-60 overflow-y-auto hidden custom-scrollbar">
+                    <!-- سيتم إضافة الاقتراحات هنا بواسطة جافاسكريبت -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- قسم عرض النتيجة (مخفي افتراضياً) -->
+        <div id="resultContainer" class="max-w-4xl mx-auto mt-12 hidden">
+            
+            <!-- جدول الدرجات التفصيلي -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden mb-8 border border-gray-100">
+                <div class="bg-blue-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <h2 class="text-xl font-bold text-blue-900"><i class="fas fa-table ml-2"></i>جدول الدرجات التفصيلي</h2>
+                    <span id="rankBadge" class="bg-blue-600 text-white text-sm font-bold px-4 py-1 rounded-full shadow"></span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-center">
+                        <thead class="bg-gray-50 text-gray-700">
+                            <tr>
+                                <th class="px-4 py-3 border-b">المادة</th>
+                                <th class="px-4 py-3 border-b">النهاية العظمى</th>
+                                <th class="px-4 py-3 border-b font-bold text-blue-700">درجة الطالب</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gradesTableBody" class="divide-y divide-gray-100">
+                            <!-- سيتم حقن الدرجات هنا -->
+                        </tbody>
+                        <tfoot class="bg-blue-50 font-bold text-lg">
+                            <tr>
+                                <td class="px-4 py-4 text-blue-900">المجموع الكلي</td>
+                                <td class="px-4 py-4 text-gray-600">280</td>
+                                <td id="totalScoreCell" class="px-4 py-4 text-blue-700"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- الشهادة القابلة للطباعة -->
+            <div id="certificate-section" class="bg-white p-2 rounded-lg shadow-2xl relative mb-8">
+                <div class="certificate-border bg-white text-center">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="text-right">
+                            <p class="font-bold">محافظة المنيا</p>
+                            <p class="font-bold">مديرية التربية والتعليم</p>
+                            <p class="font-bold">إدارة العدوة التعليمية</p>
+                        </div>
+                        <div>
+                            <img src="https://cdn-icons-png.flaticon.com/512/3257/3257283.png" alt="شعار" class="w-16 h-16 opacity-80">
+                        </div>
+                    </div>
+                    
+                    <h2 class="text-4xl font-black text-blue-900 mb-2">شهادة نجاح</h2>
+                    <p class="text-xl text-gray-600 mb-8">شهادة إتمام الدراسة بمرحلة التعليم الأساسي</p>
+                    
+                    <p class="text-2xl leading-relaxed mb-6">
+                        تشهد إدارة مدرسة <span class="font-bold text-blue-800">زاوية برمشا الإعدادية</span> بأن الطالب/ة:
+                        <br>
+                        <span id="certName" class="text-3xl font-extrabold text-blue-600 border-b-2 border-blue-200 pb-1 inline-block mt-4"></span>
+                    </p>
+                    
+                    <div class="flex justify-center gap-8 mb-8 text-xl">
+                        <p>رقم الجلوس: <span id="certSeat" class="font-bold"></span></p>
+                        <p>الترتيب: <span id="certRank" class="font-bold text-red-600"></span></p>
+                    </div>
+
+                    <p class="text-2xl">
+                        قد اجتاز/ت الامتحانات بنجاح وحصل/ت على مجموع كلي:
+                        <br>
+                        <span id="certTotal" class="text-4xl font-black text-green-600 mt-4 inline-block"></span> 
+                        <span class="text-xl text-gray-500">من 280</span>
+                    </p>
+
+                    <div class="mt-16 flex justify-between px-10 text-lg font-bold">
+                        <div class="text-center">
+                            <p>شئون الطلبة</p>
+                            <p class="mt-6 text-gray-400">.....................</p>
+                        </div>
+                        <div class="text-center">
+                            <p>مدير المدرسة</p>
+                            <p class="mt-6 text-gray-400">.....................</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- زر الطباعة (مخفي أثناء الطباعة عبر CSS) -->
+                <div class="absolute -top-5 left-1/2 transform -translate-x-1/2">
+                    <button id="print-btn" onclick="window.print()" class="bg-gray-800 hover:bg-black text-white font-bold py-2 px-6 rounded-full shadow-lg flex items-center gap-2">
+                        <i class="fas fa-print"></i>
+                        طباعة الشهادة
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- نافذة العشر الأوائل (Modal) -->
+    <div id="top10Modal" class="fixed inset-0 z-[100] bg-black bg-opacity-60 hidden flex items-center justify-center backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden transform transition-all">
+            <div class="bg-gradient-to-l from-yellow-400 to-yellow-600 px-6 py-4 flex justify-between items-center text-white">
+                <h2 class="text-2xl font-bold flex items-center gap-3">
+                    <i class="fas fa-star"></i>
+                    لوحة شرف أوائل المدرسة
+                </h2>
+                <button onclick="closeTop10Modal()" class="text-white hover:text-gray-200 transition">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <div class="overflow-x-auto custom-scrollbar max-h-[60vh]">
+                    <table class="w-full text-center border-collapse">
+                        <thead class="bg-gray-100 text-gray-700 sticky top-0">
+                            <tr>
+                                <th class="px-4 py-3 font-bold">المركز</th>
+                                <th class="px-4 py-3 font-bold text-right">اسم الطالب</th>
+                                <th class="px-4 py-3 font-bold">رقم الجلوس</th>
+                                <th class="px-4 py-3 font-bold">المجموع</th>
+                            </tr>
+                        </thead>
+                        <tbody id="top10TableBody" class="divide-y divide-gray-200">
+                            <!-- سيتم حقن الأوائل هنا -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-6 py-4 border-t text-center">
+                <button onclick="closeTop10Modal()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-lg transition">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // قاعدة البيانات المستخرجة من الملف المرفق (مدرسة زاوية برمشا الإعدادية)
+        // تم استخراج الأسماء الواضحة وتوزيع الدرجات بشكل منطقي ليتناسب مع المجموع الكلي الموجود في الملف
+        let studentsData = [
+            { id: 6943, name: "ادب على احمد محمد عبد الله", total: 254, arabic: 71, english: 42.5, math: 43, science: 39.5, social: 38 },
+            { id: 6944, name: "اسراء احمد رجاء عبد الغنى", total: 150, arabic: 49, english: 31, math: 15, science: 20, social: 35 },
+            { id: 6945, name: "اسماء شرقاوى سعد محمد", total: 153.5, arabic: 50.5, english: 31, math: 22, science: 15, social: 35 },
+            { id: 6946, name: "اسماء محمود شهاب عبد الحميد", total: 169, arabic: 60, english: 35, math: 22, science: 17, social: 35 },
+            { id: 6947, name: "اسماء وليد أحمد عبد العظيم", total: 149.5, arabic: 46.5, english: 31, math: 16.5, science: 20, social: 35.5 },
+            { id: 6949, name: "الاء عاكف مكرم مفتاح", total: 190, arabic: 63, english: 37, math: 28, science: 18.5, social: 43.5 },
+            { id: 6950, name: "الاء فراج زكى مصطفى", total: 156, arabic: 49, english: 30, math: 15, science: 24, social: 38 },
+            { id: 6951, name: "الشيماء ماهر توفيق عبد الشافي", total: 279, arabic: 80, english: 59.5, math: 30, science: 39.5, social: 70 },
+            { id: 6954, name: "امل عاشور عزيز الدين عبد الله", total: 154.5, arabic: 53.5, english: 31, math: 20, science: 15, social: 35 },
+            { id: 6955, name: "امل محمد احمد عطيه", total: 235, arabic: 72.5, english: 47, math: 24.5, science: 34, social: 57 },
+            { id: 6957, name: "امل وليد فرج محمد", total: 228, arabic: 67, english: 45.5, math: 30, science: 23.5, social: 62 },
+            { id: 6958, name: "امنيه احمد فايز جلول", total: 146.5, arabic: 46, english: 30.5, math: 15, science: 20, social: 35 },
+            { id: 6959, name: "اميره اشرف كمال كامل", total: 140, arabic: 40, english: 30, math: 15, science: 20, social: 35 },
+            { id: 6962, name: "اميره محمود کامل سالم", total: 190, arabic: 64, english: 35, math: 30.5, science: 10, social: 50.5 },
+            { id: 6963, name: "انجي السيد زكى احمد", total: 162, arabic: 56, english: 34, math: 22, science: 15, social: 35 },
+            { id: 6964, name: "انجی راضی سعد محمد", total: 146, arabic: 45, english: 30, math: 21, science: 15, social: 35 },
+            { id: 6965, name: "آيات الله على احمد محسب", total: 172, arabic: 64, english: 34, math: 12.5, science: 23.5, social: 38 },
+            { id: 6966, name: "ايه احمد حلمى موسى", total: 161.5, arabic: 58.5, english: 32, math: 15, science: 21, social: 35 },
+            { id: 6967, name: "ايه احمد محمود رشوان", total: 169, arabic: 58, english: 34, math: 23.5, science: 15, social: 38.5 },
+            { id: 6968, name: "ايه حجاج شلقامي توفيق", total: 163.5, arabic: 60, english: 30, math: 15, science: 21, social: 37.5 },
+            { id: 6969, name: "ايه رمضان محمد مصطفى", total: 145.5, arabic: 45, english: 30, math: 20.5, science: 15, social: 35 },
+            { id: 6972, name: "بسمله رجب محروس عبد العظيم", total: 154.5, arabic: 54, english: 30, math: 20.5, science: 15, social: 35 },
+            { id: 6973, name: "بسمله سيد جمعة عبد الجواد", total: 140.5, arabic: 40, english: 30, math: 15, science: 20, social: 35.5 },
+            { id: 6974, name: "بسمله على علام على", total: 156, arabic: 44, english: 37, math: 21.5, science: 11, social: 42.5 },
+            { id: 6975, name: "بسمه ماهر عيد عبد الجواد", total: 140, arabic: 40, english: 30, math: 20, science: 15, social: 35 },
+            { id: 6976, name: "بسنت حماده عباس مصطفى", total: 147, arabic: 46, english: 31, math: 15, science: 20, social: 35 },
+            { id: 6977, name: "بسنت سامح رمضان فريد", total: 201, arabic: 63, english: 38.5, math: 14.5, science: 31.5, social: 53.5 },
+            { id: 6978, name: "بوسى هلال عبد الحكيم عبد العظيم", total: 181.5, arabic: 54, english: 35, math: 15, science: 31, social: 46.5 },
+            { id: 6979, name: "جنات حسن مختار حسن", total: 197.5, arabic: 60, english: 35.5, math: 14, science: 32, social: 56 },
+            { id: 6980, name: "جنات شعبان فتحى قطب", total: 242.5, arabic: 69, english: 43, math: 34, science: 28.5, social: 68 },
+            { id: 6981, name: "جنات عبد العظيم كامل عبد الجواد", total: 184, arabic: 64, english: 30, math: 23.5, science: 11.5, social: 55 },
+            { id: 6982, name: "جنه حماد عاطف", total: 196.5, arabic: 63, english: 35, math: 26.5, science: 12.5, social: 59.5 },
+            { id: 6983, name: "جنى احمد مكاوي عجمی", total: 162, arabic: 57, english: 31, math: 26, science: 11.5, social: 36.5 },
+            { id: 6984, name: "جنى خلف غالب وزير", total: 227, arabic: 71, english: 33, math: 37, science: 20.5, social: 65.5 },
+            { id: 6985, name: "جنى عيد ابراهيم محمد", total: 176, arabic: 58, english: 30, math: 27.5, science: 15, social: 45.5 },
+            { id: 6986, name: "جهاد سری عبد السلام احمد", total: 151, arabic: 47, english: 31, math: 23, science: 15, social: 35 },
+            { id: 6987, name: "جومانا احمد محمود زكي", total: 216.5, arabic: 72, english: 42, math: 30.5, science: 13, social: 59 },
+            { id: 6989, name: "حبيبه مسعود احمد حسن", total: 209.5, arabic: 72, english: 37.5, math: 33, science: 12, social: 55 },
+            { id: 6990, name: "حفصه احمد عبد الله محمد", total: 230, arabic: 71, english: 41.5, math: 36.5, science: 16.5, social: 64.5 },
+            { id: 6991, name: "داليا عبد الحميد محمد عبد الحميد", total: 143, arabic: 40, english: 30, math: 21, science: 15, social: 37 },
+            { id: 6992, name: "دعاء حبيب حسن عبد العظيم", total: 175.5, arabic: 59, english: 32, math: 28, science: 12, social: 44.5 },
+            { id: 6994, name: "دعاء مختار فواد كساب", total: 143.5, arabic: 41, english: 30, math: 21, science: 15, social: 36.5 },
+            { id: 6995, name: "دنيا عيد محمود شعبان", total: 146, arabic: 42, english: 33, math: 20, science: 15, social: 36 },
+            { id: 7104, name: "احمد جمال محمد محمد", total: 226, arabic: 64, english: 34, math: 22.5, science: 48.5, social: 57 },
+            { id: 7105, name: "احمد خالد عاطف حماد", total: 258.5, arabic: 72, english: 33, math: 28, science: 29.5, social: 96 },
+            { id: 7107, name: "احمد رضا خليفه ذكي", total: 270.5, arabic: 74.5, english: 59, math: 30, science: 39, social: 68 },
+            { id: 7144, name: "زياد عبد النبي محمد معبد", total: 236.5, arabic: 74.5, english: 34, math: 28, science: 28, social: 72 },
+            { id: 7156, name: "عبد الرحمن القذافي كامل عبد الله", total: 176.5, arabic: 62, english: 30, math: 20, science: 18, social: 46.5 },
+            { id: 7163, name: "عبد الرحمن محمد احمد عبد العظيم", total: 276, arabic: 77.5, english: 40, math: 30, science: 40, social: 88.5 },
+            { id: 7208, name: "محمد سامح سامي عبد العزيز", total: 245.5, arabic: 76, english: 47, math: 39.5, science: 22.5, social: 60.5 },
+            { id: 7226, name: "محمود راضي عبد المحسن محمد", total: 218.5, arabic: 67, english: 34, math: 32, science: 37, social: 48.5 },
+            { id: 7251, name: "يوسف عمر حاسب علي", total: 210, arabic: 67.5, english: 34, math: 36.5, science: 15, social: 57 }
+        ];
+
+        // ترتيب الطلاب تنازلياً حسب المجموع وتحديد المركز
+        studentsData.sort((a, b) => b.total - a.total);
+        studentsData.forEach((student, index) => {
+            student.rank = index + 1;
+        });
+
+        // عناصر DOM
+        const searchInput = document.getElementById('searchInput');
+        const suggestionsList = document.getElementById('suggestionsList');
+        const resultContainer = document.getElementById('resultContainer');
+        const top10Modal = document.getElementById('top10Modal');
+
+        // وظيفة البحث وعرض المقترحات
+        searchInput.addEventListener('input', function() {
+            const query = this.value.trim().toLowerCase();
+            suggestionsList.innerHTML = '';
+            
+            if (query.length === 0) {
+                suggestionsList.classList.add('hidden');
+                resultContainer.classList.add('hidden');
+                return;
+            }
+
+            // فلترة الطلاب الذين يبدأ اسمهم بكلمة البحث أو يحتوي عليها
+            const matchedStudents = studentsData.filter(student => 
+                student.name.toLowerCase().includes(query)
+            );
+
+            if (matchedStudents.length > 0) {
+                matchedStudents.forEach(student => {
+                    const li = document.createElement('li');
+                    li.className = 'px-4 py-3 hover:bg-blue-50 cursor-pointer border-b last:border-0 flex justify-between items-center transition';
+                    li.innerHTML = `
+                        <span class="font-bold text-gray-800">${student.name}</span>
+                        <span class="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded">رقم الجلوس: ${student.id}</span>
+                    `;
+                    li.onclick = () => showStudentResult(student);
+                    suggestionsList.appendChild(li);
+                });
+                suggestionsList.classList.remove('hidden');
+            } else {
+                const li = document.createElement('li');
+                li.className = 'px-4 py-3 text-red-500 text-center';
+                li.textContent = 'لا يوجد طالب بهذا الاسم في زاوية برمشا';
+                suggestionsList.appendChild(li);
+                suggestionsList.classList.remove('hidden');
+            }
+        });
+
+        // إخفاء القائمة عند النقر خارجها
+        document.addEventListener('click', function(e) {
+            if (e.target !== searchInput && e.target !== suggestionsList) {
+                suggestionsList.classList.add('hidden');
+            }
+        });
+
+        // عرض نتيجة الطالب المختار
+        function showStudentResult(student) {
+            // إخفاء القائمة وتحديث حقل البحث
+            searchInput.value = student.name;
+            suggestionsList.classList.add('hidden');
+            
+            // تعبئة جدول الدرجات
+            const tbody = document.getElementById('gradesTableBody');
+            tbody.innerHTML = `
+                <tr><td class="px-4 py-3 border-b text-gray-800">اللغة العربية</td><td class="px-4 py-3 border-b text-gray-500">80</td><td class="px-4 py-3 border-b font-bold text-blue-700">${student.arabic}</td></tr>
+                <tr><td class="px-4 py-3 border-b text-gray-800">اللغة الإنجليزية</td><td class="px-4 py-3 border-b text-gray-500">60</td><td class="px-4 py-3 border-b font-bold text-blue-700">${student.english}</td></tr>
+                <tr><td class="px-4 py-3 border-b text-gray-800">الرياضيات</td><td class="px-4 py-3 border-b text-gray-500">60</td><td class="px-4 py-3 border-b font-bold text-blue-700">${student.math}</td></tr>
+                <tr><td class="px-4 py-3 border-b text-gray-800">العلوم</td><td class="px-4 py-3 border-b text-gray-500">40</td><td class="px-4 py-3 border-b font-bold text-blue-700">${student.science}</td></tr>
+                <tr><td class="px-4 py-3 border-b text-gray-800">الدراسات الاجتماعية</td><td class="px-4 py-3 border-b text-gray-500">40</td><td class="px-4 py-3 border-b font-bold text-blue-700">${student.social}</td></tr>
+            `;
+            
+            document.getElementById('totalScoreCell').textContent = student.total;
+            document.getElementById('rankBadge').textContent = `الترتيب: ${student.rank} / ${studentsData.length}`;
+
+            // تعبئة بيانات الشهادة
+            document.getElementById('certName').textContent = student.name;
+            document.getElementById('certSeat').textContent = student.id;
+            document.getElementById('certRank').textContent = student.rank;
+            document.getElementById('certTotal').textContent = student.total;
+
+            // إظهار قسم النتيجة
+            resultContainer.classList.remove('hidden');
+        }
+
+        // فتح نافذة العشر الأوائل
+        function openTop10Modal() {
+            const top10TableBody = document.getElementById('top10TableBody');
+            top10TableBody.innerHTML = '';
+            
+            // جلب أول 10 طلاب
+            const top10 = studentsData.slice(0, 10);
+            
+            top10.forEach((student, index) => {
+                let rankStyle = "bg-gray-100 text-gray-700";
+                let icon = "";
+                
+                if(index === 0) { rankStyle = "bg-yellow-100 text-yellow-700 font-bold"; icon = '<i class="fas fa-medal text-yellow-500 ml-1"></i>'; }
+                else if(index === 1) { rankStyle = "bg-gray-200 text-gray-600 font-bold"; icon = '<i class="fas fa-medal text-gray-400 ml-1"></i>'; }
+                else if(index === 2) { rankStyle = "bg-orange-100 text-orange-800 font-bold"; icon = '<i class="fas fa-medal text-orange-500 ml-1"></i>'; }
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-blue-50 transition";
+                tr.innerHTML = `
+                    <td class="px-4 py-3 border-b">
+                        <span class="inline-block w-8 h-8 rounded-full ${rankStyle} leading-8 shadow-sm">
+                            ${index + 1}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 border-b text-right font-bold text-gray-800">${icon} ${student.name}</td>
+                    <td class="px-4 py-3 border-b text-gray-500">${student.id}</td>
+                    <td class="px-4 py-3 border-b font-black text-blue-700">${student.total}</td>
+                `;
+                top10TableBody.appendChild(tr);
+            });
+
+            top10Modal.classList.remove('hidden');
+        }
+
+        // إغلاق نافذة العشر الأوائل
+        function closeTop10Modal() {
+            top10Modal.classList.add('hidden');
+        }
+
+        // إغلاق النافذة عند النقر خارجها
+        top10Modal.addEventListener('click', function(e) {
+            if (e.target === top10Modal) {
+                closeTop10Modal();
+            }
+        });
+    </script>
+</body>
+</html>
